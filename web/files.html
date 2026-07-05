@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Files</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <a class="active" href="/">Files</a>
+        <a href="/peers_view">Peers</a>
+        <a href="/upload_view">Upload</a>
+    </nav>
+
+    <main class="page">
+        <header class="page-header">
+            <h1>Files</h1>
+        </header>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Size</th>
+                        <th>Parts</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="files-table"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        const filesTable = document.getElementById('files-table');
+
+        async function loadFiles() {
+            try {
+                const response = await fetch('/api/files');
+                if (!response.ok) {
+                    throw new Error('files request failed');
+                }
+
+                const files = await response.json();
+                filesTable.innerHTML = '';
+
+                if (!Array.isArray(files) || files.length === 0) {
+                    const row = filesTable.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = 5;
+                    cell.textContent = 'No files yet';
+                    return;
+                }
+
+                for (const file of files) {
+                    const row = filesTable.insertRow();
+                    row.insertCell().textContent = file.id;
+                    row.insertCell().textContent = file.name;
+                    row.insertCell().textContent = file.size + ' bytes';
+                    row.insertCell().textContent = file.parts;
+
+                    const actionCell = row.insertCell();
+                    const link = document.createElement('a');
+                    link.className = 'button';
+                    link.href = '/download?file=' + encodeURIComponent(file.id);
+                    link.textContent = 'Download';
+                    actionCell.appendChild(link);
+                }
+            } catch (error) {
+                filesTable.innerHTML = '';
+                const row = filesTable.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 5;
+                cell.textContent = 'File list request failed';
+            }
+        }
+
+        loadFiles();
+    </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <a href="/">Files</a>
+        <a href="/peers_view">Peers</a>
+        <a class="active" href="/upload_view">Upload</a>
+    </nav>
+
+    <main class="page">
+        <header class="page-header">
+            <h1>Upload</h1>
+        </header>
+
+        <section class="upload-box">
+            <input type="file" id="file" required>
+            <button id="upload-button" class="button" type="button">Send</button>
+            <p id="upload-status"></p>
+        </section>
+    </main>
+
+    <script>
+        const fileInput = document.getElementById('file');
+        const uploadButton = document.getElementById('upload-button');
+        const uploadStatus = document.getElementById('upload-status');
+
+        async function uploadFile() {
+            const file = fileInput.files[0];
+            if (!file) {
+                uploadStatus.textContent = 'Choose a file first';
+                return;
+            }
+
+            uploadButton.disabled = true;
+            uploadButton.textContent = 'Sending...';
+            uploadStatus.textContent = 'Sending file...';
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/octet-stream',
+                        'X-File-Name': file.name.replace(/[\r\n]/g, '_')
+                    },
+                    body: file
+                });
+
+                if (!response.ok) {
+                    throw new Error('upload rejected');
+                }
+
+                window.location.href = '/';
+            } catch (error) {
+                uploadStatus.textContent = 'Upload failed';
+                uploadButton.disabled = false;
+                uploadButton.textContent = 'Send';
+            }
+        }
+
+        uploadButton.addEventListener('click', uploadFile);
+    </script>
+</body>
+</html>

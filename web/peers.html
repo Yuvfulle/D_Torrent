@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peers</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <a href="/">Files</a>
+        <a class="active" href="/peers_view">Peers</a>
+        <a href="/upload_view">Upload</a>
+    </nav>
+
+    <main class="page">
+        <header class="page-header">
+            <h1>Peers</h1>
+        </header>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Peer ID</th>
+                        <th>Reputation</th>
+                    </tr>
+                </thead>
+                <tbody id="peers-table"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        const peersTable = document.getElementById('peers-table');
+
+        async function loadPeers() {
+            try {
+                const response = await fetch('/api/peers');
+                if (!response.ok) {
+                    throw new Error('peers request failed');
+                }
+
+                const peers = await response.json();
+                peersTable.innerHTML = '';
+
+                if (!Array.isArray(peers) || peers.length === 0) {
+                    const row = peersTable.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = 2;
+                    cell.textContent = 'No peers connected';
+                    return;
+                }
+
+                for (const peer of peers) {
+                    const row = peersTable.insertRow();
+                    row.insertCell().textContent = peer.id;
+                    row.insertCell().textContent = Math.round(peer.reputation * 100) + '%';
+                }
+            } catch (error) {
+                peersTable.innerHTML = '';
+                const row = peersTable.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 2;
+                cell.textContent = 'Peer list request failed';
+            }
+        }
+
+        loadPeers();
+    </script>
+</body>
+</html>
